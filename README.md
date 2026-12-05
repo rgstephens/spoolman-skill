@@ -53,6 +53,12 @@ No API key is needed: the agent reads the order itself.
 /plugin install spoolman@spoolman-skill
 ```
 
+### Any agent, with [skills.sh](https://skills.sh/rgstephens/spoolman-skill/spoolman)
+
+```sh
+npx skills add rgstephens/spoolman-skill
+```
+
 ### As a plain skill
 
 Copy [`skills/spoolman`](skills/spoolman) into your skills folder, for example:
