@@ -1,0 +1,17 @@
+{
+  "name": "spoolman-skill",
+  "owner": {
+    "name": "Greg Stephens",
+    "url": "https://github.com/rgstephens"
+  },
+  "metadata": {
+    "description": "Claude Code plugin that adds 3D printer filament orders to Spoolman with the spoolctl CLI."
+  },
+  "plugins": [
+    {
+      "name": "spoolman",
+      "source": "./",
+      "description": "Add 3D printer filament orders to Spoolman with the spoolctl CLI."
+    }
+  ]
+}

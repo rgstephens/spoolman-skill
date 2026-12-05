@@ -1,0 +1,60 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Version from tag
+        id: version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Stamp version in SKILL.md and plugin.json
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          sed -i "s/^version: .*/version: ${VERSION}/" skills/spoolman/SKILL.md
+          jq --arg v "$VERSION" '.version = $v' .claude-plugin/plugin.json > plugin.json.tmp
+          mv plugin.json.tmp .claude-plugin/plugin.json
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add skills/spoolman/SKILL.md .claude-plugin/plugin.json
+          git diff --staged --quiet || git commit -m "chore: version ${VERSION}"
+          git push origin main
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --generate-notes --title "$GITHUB_REF_NAME"
+
+      - name: Publish to ClawHub
+        env:
+          CLAWHUB_API_TOKEN: ${{ secrets.CLAWHUB_API_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if [ -z "$CLAWHUB_API_TOKEN" ]; then
+            echo "CLAWHUB_API_TOKEN not set; skipping ClawHub"
+            exit 0
+          fi
+          F=skills/spoolman/SKILL.md
+          SIZE=$(wc -c < "$F" | tr -d ' ')
+          SHA=$(sha256sum "$F" | cut -d' ' -f1)
+          PAYLOAD=$(jq -nc --arg v "$VERSION" --argjson size "$SIZE" --arg sha "$SHA" '{
+            slug: "spoolman", displayName: "Spoolman", version: $v, changelog: "",
+            tags: ["spoolman", "3d-printing", "filament"], acceptLicenseTerms: true,
+            files: [{path: "SKILL.md", size: $size, sha256: $sha, contentType: "text/markdown"}]}')
+          curl -sS --fail-with-body -X POST \
+            -H "Authorization: Bearer $CLAWHUB_API_TOKEN" \
+            --form-string "payload=$PAYLOAD" \
+            -F "files=@$F;filename=SKILL.md;type=text/markdown" \
+            "https://clawhub.ai/api/v1/skills"
