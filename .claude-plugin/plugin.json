@@ -2,9 +2,17 @@
   "name": "spoolman",
   "version": "0.1.0",
   "description": "Add 3D printer filament orders to Spoolman: paste an order, review the spools, confirm. Uses the spoolctl CLI.",
-  "author": { "name": "Greg Stephens", "url": "https://github.com/rgstephens" },
+  "author": {
+    "name": "Greg Stephens",
+    "url": "https://github.com/rgstephens"
+  },
   "homepage": "https://github.com/rgstephens/spoolman-skill",
   "repository": "https://github.com/rgstephens/spoolman-skill",
   "license": "MIT",
-  "keywords": ["spoolman", "3d-printing", "filament", "inventory"]
+  "keywords": [
+    "spoolman",
+    "3d-printing",
+    "filament",
+    "inventory"
+  ]
 }
